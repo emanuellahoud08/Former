@@ -12,8 +12,7 @@ import java.awt.Graphics;
  * @author emala01
  */
 public class Rektangel extends Form {
-
-    private int bas;
+   private int bas;
     private int höjd;
     private boolean fylld;
     private int startX;
@@ -29,6 +28,8 @@ public class Rektangel extends Form {
 
     @Override
     public void draw(Graphics g) {
+        if(running)
+            move(0,0);
         g.setColor(color);
         g.fillRect(xPos, yPos, bas, höjd);
     }
@@ -43,3 +44,4 @@ public class Rektangel extends Form {
         return bas * höjd;
     }
 }
+

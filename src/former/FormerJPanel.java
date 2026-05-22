@@ -11,10 +11,13 @@ import java.util.ArrayList;
  *
  * @author emala01
  */
-public class FormerJPanel extends javax.swing.JPanel {
+public class FormerJPanel extends javax.swing.JPanel implements Runnable{
 
     ArrayList<Form> Former = new ArrayList<>();
     FileManager fmgr = new FileManager();
+      boolean Animering = true;
+    private volatile Thread trad;
+    boolean running = false;
     /**
      * Creates new form FormerJPanel
      */
@@ -132,24 +135,40 @@ public class FormerJPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_btnRensaActionPerformed
 
     private void btnStartActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStartActionPerformed
-        // TODO add your handling code here:
+       if (Animering) {
+            btnStart.setText("Stop");
+            start();
+            Animering = false;
+        } else {
+            btnStart.setText("Start");
+            stop();
+            Animering = true;
+        }
+       
+        for (int i = 0; i < Former.size(); i++) {
+            Former.get(i).setRunning(running);
+        }
+        repaint();
     }//GEN-LAST:event_btnStartActionPerformed
 
     private void formMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_formMouseClicked
-        int x = evt.getX();
+           int x = evt.getX();
         int y = evt.getY();
         int b = (int) (Math.random() * 301) + 5;
         int h = (int) (Math.random() * 301) + 5;
         if(this.rbtnTriangel.isSelected()){
             Form t = new Triangel(y+(h/2), x-(b/2), b, h, true);
+            t.setRunning(running);
             Former.add(t);
         }
         else if(this.rbtnRektangel.isSelected()){
             Form r = new Rektangel(y-(h/2), x-(b/2), b, h, true);
+            r.setRunning(running);
             Former.add(r);
         }
         else if(this.rbtnCirkel.isSelected()){
             Form c = new Cirkel(y-(h/2), x-(h/2), h, true);
+            c.setRunning(running);
             Former.add(c);
         }
         repaint();
@@ -163,11 +182,40 @@ public class FormerJPanel extends javax.swing.JPanel {
         Former = fmgr.readFromFile();
         repaint();
     }//GEN-LAST:event_btnHämtaActionPerformed
-    @Override
+   @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         for (int i = 0; i < Former.size(); i++) {
+            int b =this.getWidth();
+            Former.get(i).setWidth(b);
             Former.get(i).draw(g);
+        }
+       
+    }
+
+    private void start() {
+        if (trad == null) {
+            trad = new Thread(this);
+            trad.start();
+            this.running = true;
+        }
+    }
+
+    private void stop() {
+        if (trad != null) {
+            this.running = false;
+            trad = null;
+        }
+    }
+
+    public void run() {
+        Thread thisThread = Thread.currentThread();
+        while (trad == thisThread) {
+            try {
+                Thread.sleep(30);
+            } catch (InterruptedException e) {
+            }
+            repaint();
         }
     }
     // Variables declaration - do not modify//GEN-BEGIN:variables
